@@ -3,7 +3,7 @@ export const AD_MODE = 'placeholder';
 export function mountAds(root = document) {
   root.querySelectorAll('[data-ad]').forEach((el) => {
     if (AD_MODE === 'off') { el.remove(); return; }
-    el.setAttribute('role', 'complementary'); el.setAttribute('aria-label', 'Advertisement');
+    if (el.tagName !== 'LI') { el.setAttribute('role', 'complementary'); el.setAttribute('aria-label', 'Advertisement'); }
     el.innerHTML = '<span>Advertisement</span>';
   });
 }

@@ -1,4 +1,5 @@
 // Shared drawing helpers. Light always comes from the top-left.
+import './compat.js';
 import { rng } from './rng.js';
 
 export function layer(w, h, draw) {
@@ -7,10 +8,10 @@ export function layer(w, h, draw) {
   draw(c.getContext('2d'), c.width, c.height);
   return c;
 }
-export function shade(hex, amt) { // amt -1..1
-  const n = parseInt(hex.slice(1), 16);
+export function shade(color, amt) { // '#rrggbb' or 'rgb(r,g,b)'; amt -1..1
+  const [r, g, b] = color[0] === '#' ? [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16)) : color.match(/[\d.]+/g).map(Number);
   const f = (v) => Math.round(amt < 0 ? v * (1 + amt) : v + (255 - v) * amt);
-  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+  return `rgb(${f(r)},${f(g)},${f(b)})`;
 }
 export function grain(ctx, w, h, seed, strength = 14) {
   const r = rng(seed), img = ctx.getImageData(0, 0, w, h), d = img.data;

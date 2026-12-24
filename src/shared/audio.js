@@ -8,8 +8,13 @@ function ctx() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
   ac = ac || new AC();
-  if (ac.state === 'suspended') ac.resume();
-  return ac;
+  if (ac.state === 'running') return ac;
+  ac.resume(); // nothing is queued meanwhile, or it would all play at once on unlock
+  return null;
+}
+// Phones accept only some events as permission to play sound.
+export function unlockOnGesture() {
+  for (const t of ['pointerdown', 'pointerup', 'click', 'keydown']) document.addEventListener(t, ctx, true);
 }
 export function tone(freq, dur = 0.15, { type = 'sine', gain = 0.12, to = freq, delay = 0 } = {}) {
   const a = ctx(); if (!a) return;

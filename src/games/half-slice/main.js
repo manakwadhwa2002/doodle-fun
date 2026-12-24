@@ -21,10 +21,14 @@ const keys = { a: 0, d: 0 };
 function load() {
   round = makeRound(app.seed, i); tex = surface(round.material, SIZE, i + 1);
   line = null; drag = null; state = 'aim'; next.hidden = true; keys.a = 0.4; keys.d = 0;
-  app.status(`Slab ${i + 1} of ${ROUNDS}: ${round.pin ? 'the cut must pass through the pin' : 'cut it exactly in half'}`);
+  app.status(`Slab ${i + 1} of ${ROUNDS}: ${round.pin ? 'cut through the pin' : 'cut it exactly in half'}`);
+  app.announce(`Slab ${i + 1} of ${ROUNDS}. ${round.pin ? 'The cut turns around the pin.' : 'Cut it exactly in half.'}`);
   draw();
 }
-function start() { i = 0; results = []; load(); }
+function start() {
+  const k = app.kept(); results = Array.isArray(k) && k.length <= ROUNDS ? k : []; i = results.length;
+  if (i < ROUNDS) load(); else { i = ROUNDS - 1; load(); state = 'cut'; line = perfectCut(round.pts, round.pin || centroid(round.pts)); draw(); next.textContent = 'See your score'; next.hidden = false; }
+}
 function extend([a, b]) {
   const L = Math.hypot(b.x - a.x, b.y - a.y) || 1, ux = (b.x - a.x) / L * 1200, uy = (b.y - a.y) / L * 1200;
   return [{ x: a.x - ux, y: a.y - uy }, { x: a.x + ux, y: a.y + uy }];
@@ -60,7 +64,7 @@ function slice() {
   if (state !== 'aim' || !line) return;
   const pct = share(round.pts, ...line);
   if (pct < 1 || pct > 99) { app.status('That missed the slab. Try again.'); line = null; draw(); return; }
-  state = 'cut'; const pts = score(pct); results.push(pts);
+  state = 'cut'; drag = null; const pts = score(pct); results.push(pts); app.keep(results);
   noise(0.22, { freq: 2600 }); tone(180, 0.18, { to: 70, gain: 0.2, delay: 0.05 });
   const small = Math.min(pct, 100 - pct), msg = `${small.toFixed(1)}% and ${(100 - small).toFixed(1)}%: ${pts} points`;
   app.status(msg); app.announce(msg);
@@ -73,23 +77,24 @@ next.onclick = () => {
   const total = results.reduce((a, b) => a + b, 0), bars = results.map((s) => (s >= 96 ? '🟩' : s >= 80 ? '🟨' : '🟥')).join('');
   app.finish({ score: total, headline: `${total} out of ${ROUNDS * 100}`, detail: `Slab by slab: ${results.join(', ')}`, share: `${bars} ${total}/${ROUNDS * 100}`, onReplay: start });
 };
-canvas.onpointerdown = (e) => { if (state !== 'aim' || !e.isPrimary) return; canvas.setPointerCapture(e.pointerId); drag = point(e); };
+canvas.onpointerdown = (e) => { if (state !== 'aim' || !e.isPrimary || e.button) return; canvas.setPointerCapture(e.pointerId); drag = point(e); };
 canvas.onpointermove = (e) => {
-  if (!drag || !e.isPrimary) return;
+  if (!drag || !e.isPrimary || state !== 'aim') return;
   const p = point(e), from = round.pin || drag;
-  if (Math.hypot(p.x - from.x, p.y - from.y) > 12) { line = [from, p]; draw(); }
+  if (Math.hypot(p.x - drag.x, p.y - drag.y) > 12 && Math.hypot(p.x - from.x, p.y - from.y) > 12) { line = [from, p]; draw(); }
 };
 canvas.onpointerup = (e) => { if (!drag || !e.isPrimary) return; drag = null; slice(); };
 canvas.onpointercancel = () => { drag = null; if (state === 'aim') { line = null; draw(); } };
 canvas.onkeydown = (e) => {
   if (state !== 'aim') return;
   const step = e.shiftKey ? 0.2 : 1, k = e.key;
-  if (k === 'Enter' || k === ' ') { e.preventDefault(); slice(); return; }
+  if (k === 'Enter' || k === ' ') { e.preventDefault(); if (!e.repeat) slice(); return; }
   if (k === 'ArrowLeft') keys.a -= 0.02 * step; else if (k === 'ArrowRight') keys.a += 0.02 * step;
   else if (k === 'ArrowUp') keys.d -= 5 * step; else if (k === 'ArrowDown') keys.d += 5 * step; else return;
   e.preventDefault();
   const c = round.pin || { x: SIZE / 2 - Math.sin(keys.a) * keys.d, y: SIZE / 2 + Math.cos(keys.a) * keys.d };
   line = [c, { x: c.x + Math.cos(keys.a) * 100, y: c.y + Math.sin(keys.a) * 100 }]; draw();
+  app.announce(`Angle ${Math.round(keys.a * 180 / Math.PI)} degrees${round.pin ? '' : `, moved ${Math.round(keys.d)}`}`);
 };
 start();
 new ResizeObserver(() => draw(state === 'cut' ? 24 : 0)).observe(canvas);

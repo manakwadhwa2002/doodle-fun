@@ -25,4 +25,7 @@ Never name, credit or imitate another games site anywhere in this repo.
 - No `ctx.filter`: missing in some Safari versions. Use gradients, stacked strokes or `shadowBlur`.
 - `grain()` reads pixels; call it only while building cached layers.
 - Text the player must read goes in HTML, or at 36+ logical px on the canvas (the board is about 296 px wide on small phones).
+- `animate()` pauses while the how-to is open. Closing the result dialog in any way runs `onReplay`.
+- Daily games call `app.keep()` after each answer and start from `app.kept()`.
+- `--below` on `.play` is the height kept free around the board (default 210px).
 - `?day=YYYY-MM-DD` replays a given day.
