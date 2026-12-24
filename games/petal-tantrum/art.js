@@ -64,7 +64,8 @@ function leaf(c, x, y, len, a) {
 export function stem(ctx, i, s, { grow = 1, sway = 0, bite = 0, chosen = false } = {}) {
   const h = headAt(i, s.tall), mx = MOUTH.x + (i - 2.5) * 17, my = MOUTH.y + 14, k = grow * (1 - bite), droop = s.wilted ? 1 : 0;
   if (k <= 0) return null;
-  const side = i < 3 ? -1 : 1, x = mx + (h.x + sway - mx) * k + droop * side * 8, y = my + (h.y - my) * k + droop * 56, cx = mx + (h.x - mx) * 0.32 * k, cy = my + (h.y - my) * 0.72 * k, tint = s.wilted ? ['#4f4a26', '#8a8048'] : ['#29491f', '#6c9a45'];
+  const side = i < 3 || (s.wilted && i === 5) ? -1 : 1, // a wilted end stem hangs away from the snail
+    x = mx + (h.x + sway - mx) * k + droop * side * 8, y = my + (h.y - my) * k + droop * 56, cx = mx + (h.x - mx) * 0.32 * k, cy = my + (h.y - my) * 0.72 * k, tint = s.wilted ? ['#4f4a26', '#8a8048'] : ['#29491f', '#6c9a45'];
   const line = () => { ctx.beginPath(); ctx.moveTo(mx, my); if (droop) { ctx.quadraticCurveTo(cx, cy - 20, h.x, h.y + 6); ctx.quadraticCurveTo(h.x + side * 16, h.y + 14, x, y); } else ctx.quadraticCurveTo(cx, cy, x, y); };
   ctx.save(); ctx.lineCap = 'round'; line(); ctx.strokeStyle = tint[0]; ctx.lineWidth = 9; ctx.stroke(); ctx.translate(-1.5, -1); line(); ctx.strokeStyle = tint[1]; ctx.lineWidth = 4; ctx.stroke(); ctx.restore();
   if (k > 0.6 && !droop) { const p = (t) => ({ x: (1 - t) ** 2 * mx + 2 * t * (1 - t) * cx + t * t * x, y: (1 - t) ** 2 * my + 2 * t * (1 - t) * cy + t * t * y }), a = p(0.48), b = p(0.66); leaf(ctx, a.x, a.y, 40, side > 0 ? -0.35 : Math.PI + 0.35); if (s.tall) leaf(ctx, b.x, b.y, 32, side > 0 ? -2.5 : -0.6); }
