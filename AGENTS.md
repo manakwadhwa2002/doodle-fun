@@ -1,6 +1,7 @@
 # Doodle Fun
 
 Static site of original mini-games. Agents and skills live one level up in `../.claude/` and are generic; project facts live here.
+Audience: adults. Dry, satirical humour about work, money, technology and ageing; nothing sexual, no gore, no real people or brands.
 Never name, credit or imitate another games site anywhere in this repo.
 
 ## Project facts

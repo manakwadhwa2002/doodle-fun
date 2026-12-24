@@ -19,11 +19,16 @@ export async function pointer(page, shot) {
     await page.click('#controls button:visible');
   }
 }
+// Presses until the machine takes the answer: it ignores keys while an item is still falling.
+async function answer(page, key) {
+  const before = await page.textContent('#status');
+  for (let k = 0; k < 20 && await page.textContent('#status') === before; k++) { await page.keyboard.press(key); await page.waitForTimeout(150); }
+}
 export async function keyboard(page) {
   for (let l = 0; l < 3; l++) {
-    for (let i = 0; i < 3; i++) { await ready(page, `Machine ${l + 1} of 3 · Practice ${i + 1} of`); await page.waitForTimeout(400); await page.keyboard.press('ArrowLeft'); }
-    await ready(page, 'Practice 4 of'); await page.waitForTimeout(400); await page.keyboard.press('t');
-    for (let i = 0; i < 5; i++) { await ready(page, `Test ${i + 1} of 5`); await page.waitForTimeout(400); await page.keyboard.press('ArrowRight'); }
+    for (let i = 0; i < 3; i++) { await ready(page, `Machine ${l + 1} of 3 · Practice ${i + 1} of`); await answer(page, 'ArrowLeft'); }
+    await ready(page, 'Practice 4 of'); await answer(page, 't');
+    for (let i = 0; i < 5; i++) { await ready(page, `Test ${i + 1} of 5`); await answer(page, 'ArrowRight'); }
     await page.waitForSelector('#controls button:has-text("machine"):visible, #controls button:has-text("score"):visible'); await page.keyboard.press('Enter');
   }
 }

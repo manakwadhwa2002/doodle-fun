@@ -53,13 +53,30 @@ footer a{display:inline-flex;min-height:44px;align-items:center}
 .prose{max-width:66ch;margin:0 auto;padding:10px 16px}
 /* ads: fixed sizes so nothing moves; side units only where a 150px gap fits */
 [data-ad]{display:flex;align-items:center;justify-content:center;color:#b9c9c3;font-size:.8rem;background:#ffffff0b;box-shadow:inset 0 0 0 1px #ffffff1f;border-radius:8px}
+[data-ad]{overflow:hidden}
+[data-ad].google{background:none;box-shadow:none}
+.promo{display:flex;align-items:center;gap:14px;width:100%;height:100%;padding:8px 14px 8px 8px;text-decoration:none;color:var(--ink);font-size:.95rem;line-height:1.3;background:linear-gradient(120deg,#33666a,#1d4449)}
+.promo canvas{height:100%;aspect-ratio:4/3;border-radius:6px;flex:none}
+.promo>span{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center}
+.promo strong{font-size:1.1rem}.promo span span{grid-row:2}
+.promo b{grid-area:1/2/3/3;padding:8px 16px;border-radius:10px;color:#2a1804;background:linear-gradient(#f3cf86,#cf9a3e)}
+[data-ad=side] .promo{flex-direction:column;padding:10px;text-align:center}
+[data-ad=side] .promo canvas{width:100%;height:330px;aspect-ratio:auto;object-fit:cover}
+[data-ad=side] .promo>span{display:flex;flex-direction:column;justify-content:center;gap:12px}
 [data-ad=banner]{width:min(728px,calc(100% - 32px));height:90px;margin:0 auto 24px}
 [data-ad=banner].mid{display:none;grid-column:1/-1;margin:0 auto}
 [data-ad=banner].end{margin:36px auto 0}
 [data-ad=side]{display:none;width:160px;height:600px}
-.game [data-ad=banner]{display:none}
-.game.done [data-ad=banner]{display:flex}
+/* phones: two games per row */
+@media(max-width:560px){.cabinet{grid-template-columns:1fr 1fr;gap:10px;padding:10px;border-radius:12px}.plate{margin:6px;padding:7px 9px 8px}.plate strong{font-size:1rem}.plate span{font-size:.84rem;line-height:1.3}.plate em{font-size:.76rem}.hero{padding-top:6px}}
+/* phones held sideways: board on the left, title, status and controls on the right */
+@media(max-height:500px) and (min-width:560px){
+.game header.bar{padding:2px 16px}
+.play{display:grid;grid-template-columns:min(46%,calc(100svh - 72px)) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:26px;max-width:840px;padding:8px 16px}
+#stage{grid-area:1/1/4/2}.play h1,#status,#controls{grid-column:2}
+.play h1{font-size:1.15rem}#status{margin:0 0 6px;min-height:0}#controls{margin:4px 0;align-content:flex-start;align-self:start}
+}
 @media(max-width:380px){#status{min-height:3em}header.bar button.quiet{padding:8px 9px;font-size:.88rem}.logo{font-size:1.05rem}header.bar{padding:10px 12px;gap:4px}}
-@media(max-width:760px){[data-ad=banner]{height:100px;width:min(320px,calc(100% - 24px))}[data-ad=banner].top{display:none}[data-ad=banner].mid{display:flex}}
+@media(max-width:760px){[data-ad=banner]{height:100px;width:min(320px,calc(100% - 24px))}[data-ad=banner] .promo{gap:10px;padding:7px 10px 7px 7px;font-size:.82rem;line-height:1.25}[data-ad=banner] .promo canvas{width:86px;height:86px;aspect-ratio:auto;object-fit:cover}[data-ad=banner] .promo strong{font-size:1rem;white-space:nowrap}[data-ad=banner] .promo>span{column-gap:8px}[data-ad=banner] .promo b{padding:7px 11px}[data-ad=banner].top{display:none}[data-ad=banner].mid{display:flex}}
 @media(min-width:1400px){.layout{grid-template-columns:160px 720px 160px;column-gap:150px}.layout [data-ad=side]{display:flex}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

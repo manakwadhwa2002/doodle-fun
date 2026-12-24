@@ -19,7 +19,7 @@ document.head.append(el('style', { textContent: `
 .pots canvas{width:66px;height:55px;margin-bottom:3px}
 .acts{display:flex;gap:10px}
 .after{text-align:center}.after p{margin:0 0 12px}
-@media(max-width:560px){.pots{grid-template-columns:repeat(3,1fr)}.pots canvas{width:58px;height:48px}}` }));
+@media(max-width:560px),(max-height:500px){.pots{grid-template-columns:repeat(3,1fr)}.pots canvas{width:58px;height:48px}}` }));
 
 const pots = PIGMENTS.map((p, k) => {
   const pic = el('canvas', { width: 120, height: 100 }); pic.setAttribute('aria-hidden', 'true'); jar(pic.getContext('2d'), p.rgb);

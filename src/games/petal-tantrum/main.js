@@ -25,7 +25,7 @@ document.head.append(el('style', { textContent: `
 .florist li b{font-size:1.15rem;line-height:1.2;color:#256b3a}
 .florist .tip{margin:12px 0 0;font-weight:600;text-wrap:balance}.florist button[aria-disabled=true]{opacity:.45;cursor:default}
 .florist li.no{border-left-color:#b02a1c;font-weight:650}.florist li.no b{color:#b02a1c}
-@media(min-width:640px){.florist .pads{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr) minmax(0,1fr);gap:8px}.florist .set{margin:0}.florist .cols,.florist .acts{grid-template-columns:1fr 1fr}.florist .cols button,.florist .acts button{font-size:.82rem;padding:2px}.florist .set{gap:5px}.florist .kinds button{min-height:94px;font-size:.78rem}}
+@media(min-width:640px) and (min-height:501px){.florist .pads{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr) minmax(0,1fr);gap:8px}.florist .set{margin:0}.florist .cols,.florist .acts{grid-template-columns:1fr 1fr}.florist .cols button,.florist .acts button{font-size:.82rem;padding:2px}.florist .set{gap:5px}.florist .kinds button{min-height:94px;font-size:.78rem}}
 ` }));
 app.stage.closest('.play').style.setProperty('--below', '146px');
 const { canvas, ctx, point } = board(app.stage, W, H, 'Vase with six places. Left and right arrow keys pick a place, 1 to 5 choose a flower.');

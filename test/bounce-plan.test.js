@@ -22,9 +22,9 @@ test('a saved day is rebuilt from its aims, and damaged data is refused', () => 
 test('1,000 days: solvable, not trivial, legal positions, repeatable', () => {
   const lows = [20, 14, 9]; let slowest = 0, total = 0;
   for (let d = 0; d < 1000; d++) {
-    const t0 = performance.now();
+    const t0 = process.cpuUsage(); // CPU time, so other programs do not count
     const day = Array.from({ length: TABLES }, (_, i) => makeTable(`day${d}`, i));
-    const ms = performance.now() - t0; slowest = Math.max(slowest, ms); total += ms;
+    const c = process.cpuUsage(t0), ms = (c.user + c.system) / 1000; slowest = Math.max(slowest, ms); total += ms;
     day.forEach((t, i) => {
       const s = roll(t, t.answer, true);
       assert.equal(s.count, i + 3);
