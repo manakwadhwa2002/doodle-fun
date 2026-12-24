@@ -1,9 +1,9 @@
 // One entry per game. `ready: false` keeps a game out of the build and the home page.
 export const GAMES = [
   { slug: 'login-purgatory', name: 'Login Purgatory', tag: 'Your password has been rejected. Again.', daily: false, ready: true },
-  { slug: 'billion-burner', name: 'Billion Burner', tag: 'Get rid of a billion. It is harder than it sounds.', daily: false, ready: false },
+  { slug: 'billion-burner', name: 'Billion Burner', tag: 'Get rid of a billion. It is harder than it sounds.', daily: false, ready: true },
   { slug: 'moral-mess', name: 'Moral Mess', tag: 'Bad options only. Choose one.', daily: false, ready: true },
-  { slug: 'inbox-inferno', name: 'Inbox Inferno', tag: 'Clear one email. Create nine more.', daily: false, ready: false },
+  { slug: 'inbox-inferno', name: 'Inbox Inferno', tag: 'Clear one email. Create nine more.', daily: false, ready: true },
   { slug: 'bot-suspect', name: 'Bot Suspect', tag: 'Prove you are human. We have doubts.', daily: false, ready: true },
   { slug: 'final-invoice', name: 'Final Invoice', tag: 'The universe has itemised your life.', daily: false, ready: true },
   { slug: 'half-slice', name: 'Half Slice', tag: 'One cut. Two equal halves.', daily: true, ready: true },
