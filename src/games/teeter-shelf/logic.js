@@ -65,8 +65,9 @@ export function turn(state, it, u) {
   let p = peak({ lean: state.lean, speed: state.speed + knock(spot) }, torque(items) * loose);
   if (p.far > LIMIT) return { ...state, fell: true };
   if (items.length <= KEEP) return { items, held: state.held + 1, ...p.end };
-  const rest = items.slice(1); restack(rest);
+  const rest = restack(items.slice(1).map((o) => ({ ...o })));
   p = peak(p.end, torque(rest) * loose);
   return p.far > LIMIT ? { ...state, fell: true } : { items: rest, held: state.held + 1, ...p.end };
 }
-export function restack(items) { items.forEach((it, i) => { it.y = restY(items.slice(0, i), it); }); return items; }
+// After something leaves, the rest drop, and anything left without support slips down beside its neighbour.
+export function restack(items) { items.forEach((it, i) => { const { u, y } = land(items.slice(0, i), it, it.u); it.u = u; it.y = y; }); return items; }

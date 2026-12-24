@@ -6,7 +6,7 @@
    - Test: 10 points per correct guess, 150 in all.
    - Start the test early and each skipped practice item adds 2 points, but only if the test is perfect. At most 4 can be left unseen on machine 1, 7 on machine 2, 9 on machine 3 (three items must be seen). Best possible: 150 + 40 = 190.
    - Examples: 5/5, 4/5, 3/5 with no skipping = 120. 5/5 after skipping 3 = 56.
-   - The rule is shown after each test.
+   - The rule is shown after each test. Every guess is saved, so a reload carries on from there.
 4. **Seed.** Items have shape (4), material (4), size (2), string (2), holes (0 to 3).
    - Machine 1: one attribute. Machine 2: two joined by "and" or "or". Machine 3: size or string decides which second question counts.
    - The practice items leave exactly one rule standing out of every rule of that difficulty and all easier ones, compared by what they do to all 256 items.

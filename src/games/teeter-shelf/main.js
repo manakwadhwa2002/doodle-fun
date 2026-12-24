@@ -36,7 +36,7 @@ function release() {
 }
 const shelfY = (u, y) => { const a = sway.lean * Math.PI / 180; return PIVOT.y + u * Math.sin(a) - (THICK + y) * Math.cos(a); };
 function touchdown() {
-  const it = { ...hand, u: drop.u, y: drop.y, show: drop.y, age: 0 };
+  const it = { ...hand, u: drop.u, y: drop.y, show: drop.y, at: drop.u, age: 0 };
   items.push(it); sway.speed += knock(it); last = it; drop = null; phase = 'settle'; clock = 0;
   noise(0.12 + it.kg * 0.015, { freq: 1500 - it.kg * 130, gain: 0.12 + it.kg * 0.03 }); tone(230 - it.kg * 17, 0.2, { to: 50, gain: 0.05 + it.kg * 0.02 });
   if (it.trick) { tone(700, 0.12, { delay: 0.16, type: 'triangle' }); tone(990, 0.2, { delay: 0.28, type: 'triangle' }); }
@@ -49,7 +49,7 @@ function tick(dt) {
     const target = torque(items) * looseness(held);
     if (!fell) step(sway, target); else { sway.speed += Math.sign(sway.lean) * 60 * DT; sway.lean = Math.max(-34, Math.min(34, sway.lean + sway.speed * DT)); }
   }
-  for (const it of items) { it.show = Math.max(it.y, it.show - 420 * dt); it.age += dt; }
+  for (const it of items) { it.show = Math.max(it.y, it.show - 420 * dt); it.at += (it.u - it.at) * Math.min(1, dt * 9); it.age += dt; }
   if (phase === 'drop') {
     drop.v += GRAVITY * dt; drop.top += drop.v * dt;
     drop.x += (PIVOT.x + drop.u * Math.cos(sway.lean * Math.PI / 180) - drop.x) * Math.min(1, dt * 14);
@@ -85,7 +85,7 @@ function slide(dt) {
   const dir = Math.sign(sway.lean), a = sway.lean * Math.PI / 180;
   for (const it of items) {
     if (it.off) { it.off.vy += GRAVITY * dt; it.off.x += it.off.vx * dt; it.off.y += it.off.vy * dt; it.off.a += dir * 3.4 * dt; continue; }
-    it.v += dir * 1150 * dt; it.u += it.v * dt;
+    it.v += dir * 1150 * dt; it.u = it.at += it.v * dt;
     if (Math.abs(it.u) > REACH + 6) it.off = { x: PIVOT.x + it.u * Math.cos(a), y: shelfY(it.u, it.show), vx: it.v * 0.8, vy: 60, a };
   }
 }
@@ -103,9 +103,9 @@ function draw() {
   needle(ctx, sway.lean); shelf(ctx, plank, sway.lean);
   const mark = phase !== 'fall' && phase !== 'lift' && items.length >= KEEP ? items[0] : null;
   ctx.save(); onShelf(ctx, sway.lean);
-  for (const it of items) if (!it.off) { ctx.save(); ctx.translate(it.u, -it.show); if (it.show < 1) contact(ctx, it.w); drawItem(ctx, it); ctx.restore(); }
+  for (const it of items) if (!it.off) { ctx.save(); ctx.translate(it.at, -it.show); if (it.show < 1) contact(ctx, it.w); drawItem(ctx, it); ctx.restore(); }
   if (phase === 'aim') { const s = spot(); ghost(ctx, s, fits(s)); }
-  for (const it of items) if (!it.off) { ctx.save(); ctx.translate(it.u, -it.show); tag(ctx, -it.h * 0.45, it.kg, it === mark, 1 + 0.6 * Math.max(0, 1 - it.age * 4)); ctx.restore(); }
+  for (const it of items) if (!it.off) { ctx.save(); ctx.translate(it.at, -it.show); tag(ctx, -it.h * 0.45, it.kg, it === mark, 1 + 0.6 * Math.max(0, 1 - it.age * 4)); ctx.restore(); }
   ctx.restore();
   for (const it of items) if (it.off) { ctx.save(); ctx.translate(it.off.x, it.off.y); ctx.rotate(it.off.a); drawItem(ctx, it); ctx.restore(); }
   if (leaving) { hook(ctx, leaving.x, leaving.top); ctx.save(); ctx.translate(leaving.x, leaving.top + leaving.h); drawItem(ctx, leaving); ctx.restore(); }

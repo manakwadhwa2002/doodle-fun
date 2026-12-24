@@ -16,7 +16,7 @@ Never name, credit or imitate another games site anywhere in this repo.
 | Specs | `docs/games/<slug>.md` |
 | Screenshots | `shots/` (ignored); tile them with `python3 tools/sheet.py out.png a.png b.png` |
 | Ads | `src/shared/ads.js` `AD_MODE`; slots are in `tools/build.mjs`, sizes in `style.css` |
-| Deploy | build to `dist/`, push to `gh-pages` |
+| Deploy | commit and push `main`, then `npm run build && npm run deploy` (pushes `dist/` to `gh-pages`) |
 
 `half-slice` is the reference for quality, structure and tone.
 

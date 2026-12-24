@@ -2,6 +2,7 @@
 // Usage: npm run e2e, or ONLY=<slug> npm run e2e for one game in dist-<slug>. Each game supplies test/play/<slug>.mjs exporting pointer(page) and keyboard(page).
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { serve } from './serve.mjs';
 import { LIVE, GAMES } from '../src/shared/games.js';
 const only = process.env.ONLY, site = await serve(0, only ? `dist-${only}` : 'dist'), origin = new URL(site.url).origin;
@@ -38,7 +39,7 @@ async function layout(p, name) {
   return r;
 }
 const sizes = [[320, 640], [390, 844], [768, 1024], [1024, 768], [1440, 760], [1440, 900], [1920, 1080]];
-// Independent pages run side by side, four at a time.
+// Independent pages run side by side; heavy load makes screenshots time out, so leave half the cores free.
 const jobs = [];
 const pool = async (n) => Promise.all(Array.from({ length: n }, async () => { while (jobs.length) await jobs.shift()().catch((e) => fail(e.message.split('\n')[0])); }));
 try {
@@ -71,6 +72,6 @@ try {
       await p.context().close();
     });
   }
-  await pool(4);
+  await pool(Math.max(3, Math.min(8, availableParallelism() >> 1)));
 } finally { await browser.close(); site.close(); }
 console.log(bad ? `${bad} problem(s)` : 'all browser checks passed'); process.exit(bad ? 1 : 0);

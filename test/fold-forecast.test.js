@@ -41,7 +41,7 @@ test('saved progress is restored only when it makes sense', () => {
   for (const bad of [null, {}, [[]], [[1, 1]], [[36]], [['1']], Array(6).fill([1])]) assert.deepEqual(restore(bad), [], JSON.stringify(bad));
 });
 test('folds in words name the ends of a diagonal', () => {
-  assert.equal(foldText(diagonal('up', 4, -1)), 'Fold the top left corner over the line from the top edge 4 from the left to the left edge 4 from the top');
-  assert.match(foldText(diagonal('down', 0, 1)), /^Fold the top right corner over the line from .*top left corner.*bottom right corner|bottom right corner.*top left corner/);
+  assert.equal(foldText(diagonal('up', 4, -1)), 'Fold the top left corner over the line from the left edge 4 from the top to the top edge 4 from the left');
+  assert.match(foldText(diagonal('down', 0, 1)), /^Fold the top right corner over the line from (the top left corner to the bottom right corner|the bottom right corner to the top left corner)$/);
   assert.equal(foldText(straight('x', 4, 1)), 'Fold the right side over the upright line 4 squares from the left');
 });

@@ -32,6 +32,9 @@ test('landing: free shelf, stacking, slipping and the ends', () => {
 });
 test('stacks drop when the bottom object leaves', () => {
   const a = land([], by('anvil'), 0), b = land([a], by('cake'), 0), [c] = restack([b]); assert.equal(c.y, 0);
+  // An anvil that bridged two objects may not hang in the air from the edge of the one that is left.
+  const pot = { ...by('teapot'), u: 0, y: 0 }, anvil = { ...by('anvil'), u: -75, y: 74 }, [, moved] = restack([pot, anvil]);
+  assert.equal(moved.y, 0); assert.ok(moved.u < -75);
 });
 test('balance maths', () => {
   assert.equal(torque([{ kg: 2, u: 100 }, { kg: 1, u: -200 }]), 0);
