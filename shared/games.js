@@ -12,7 +12,7 @@ export const GAMES = [
   { slug: 'kettle-alchemy', name: 'Kettle Alchemy', tag: 'Mix two things. Regret the third.', daily: false, ready: false },
   { slug: 'round-ego', name: 'Round Ego', tag: 'Draw it perfectly. Be judged.', daily: false, ready: true },
   { slug: 'gavel-guess', name: 'Gavel Guess', tag: 'What did somebody pay for that?', daily: false, ready: true },
-  { slug: 'lunar-origami', name: 'Lunar Origami', tag: 'Fold it once more. What could go wrong?', daily: false, ready: false },
+  { slug: 'stubborn-paper', name: 'Stubborn Paper', tag: '42 folds to the Moon. Start folding.', daily: false, ready: true },
   { slug: 'century-soup', name: 'Century Soup', tag: 'They were alive at the same time?', daily: false, ready: false },
   { slug: 'dubious-witness', name: 'Dubious Witness', tag: 'He was tall. Or he was standing on something.', daily: false, ready: false },
   { slug: 'phone-regret', name: 'Phone Regret', tag: 'Design a phone. Live with it.', daily: false, ready: false },
