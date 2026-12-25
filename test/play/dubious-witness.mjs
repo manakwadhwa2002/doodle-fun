@@ -11,6 +11,15 @@ async function fits(page, what, shot) {
 const long = (a) => a.reduce((x, y) => (y.length > x.length ? y : x));
 // The longest text the box can hold, at every size.
 async function wordy(page, text, what, shot) { const was = await page.evaluate((t) => { const p = document.querySelector('.say'), old = p.innerHTML; p.lastChild.textContent = t; return old; }, text); await fits(page, what, shot); await page.evaluate((h) => { document.querySelector('.say').innerHTML = h; }, was); }
+// Every word a claim can hold, with its doubt and its mark, at every size: random cases rarely show the widest.
+async function claims(page) {
+  const words = KEYS.flatMap((k) => PARTS[k].opts.flatMap((o) => ['?', '!'].flatMap((d) => [' ✓', ' ✗'].map((m) => o + d + m))));
+  for (const [width, height] of [[320, 640], [360, 740], [844, 390], [390, 844]]) {
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(200);
+    const bad = await page.evaluate((list) => { const b = document.querySelector('.tab .claim'), was = b.textContent, out = list.filter((w) => { b.textContent = w; return b.scrollWidth > b.clientWidth; }); b.textContent = was; return out; }, words);
+    if (bad.length) throw new Error(`claims ${width}: too wide: ${bad}`);
+  }
+}
 export async function pointer(page, shot) {
   const cases = await run(page), got = [];
   for (let i = 0; i < CASES; i++) {
@@ -23,7 +32,7 @@ export async function pointer(page, shot) {
       const w = c.who.findIndex((_, j) => c.says[j][k]?.v === c.truth[k]), tr = `.tab tbody tr:nth-child(${y + 1})`; if (w >= 0) await page.click(`${tr} td:nth-child(${w + 2}) button`); else while (look[k] !== c.truth[k]) { await page.click(`${tr} .mine`); look[k] = (look[k] + 1) % PARTS[k].opts.length; } look[k] = c.truth[k]; const text = await page.textContent(`${tr} .mine`); if (!text.includes(PARTS[k].opts[look[k]])) throw new Error(`${k} shows ${text}`);
     }
     if (i === 0) await shot('ready'); await page.click('.go'); await shown(page, i); const s = scoreCase(look, c.truth); if (!(await status(page)).endsWith(`: ${s} points`)) throw new Error(`status ${await status(page)}, expected ${s}`); got.push(s);
-    if (i === 2) { await page.waitForTimeout(250); await shot('wrong'); await fits(page, 'shown', shot); await wordy(page, `${long([0, 25, 50, 80, 100].map(verdict))} "${long(CLOSE)}"`, 'long-end', shot); } if (i > 2) await fits(page, 'shown', async () => {}); if (i === 5) await shot('right'); const y = await low(page); if (y > 844) throw new Error(`button ends at ${y}`); await page.waitForTimeout(430); await page.click('.go');
+    if (i === 2) { await page.waitForTimeout(250); await shot('wrong'); await claims(page); await fits(page, 'shown', shot); await wordy(page, `${long([0, 25, 50, 80, 100].map(verdict))} "${long(CLOSE)}"`, 'long-end', shot); } if (i > 2) await fits(page, 'shown', async () => {}); if (i === 5) await shot('right'); const y = await low(page); if (y > 844) throw new Error(`button ends at ${y}`); await page.waitForTimeout(430); await page.click('.go');
   }
   await page.waitForSelector('#result[open]'); if (!(await page.textContent('#r-title')).startsWith(`${mean(got)} points`)) throw new Error('wrong total');
 }

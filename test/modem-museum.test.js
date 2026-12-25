@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as L from '../src/games/modem-museum/logic.js';
+import { rng } from '../src/shared/rng.js';
+import { solveOffice } from './play/modem-museum.mjs';
+const many = (n, f) => { for (let i = 0; i < n; i++) f(rng(`t${i}`), i); };
+
+test('nine exhibits, each with a task, one fact and its source', () => { assert.equal(L.EXHIBITS.length, 9); assert.equal(new Set(L.IDS).size, 9); for (const e of L.EXHIBITS) { assert.ok(e.task.length <= 78 && e.fact.length <= 170 && e.source && /^\d{4}$/.test(e.year), e.id); } });
+test('friends: one answer only', () => many(400, (r) => { const p = L.buddies(r), fits = [0, 1, 2, 3].filter((c) => p.notes.filter((n) => (n.about === c) === n.is).length === 1); assert.deepEqual(fits, [p.answer]); assert.equal(p.text.length, 4); }));
+test('chain letter: every office can be saved, and not by warning at random', () => { L.OFFICES.forEach((o, i) => { const cells = L.office({ pick: () => o }).cells, best = solveOffice(cells, o.save); assert.ok(best, `office ${i}`); let c = cells; for (const w of best) c = L.warn(c, w); assert.equal(L.threatened(c).length, 0); assert.ok(L.clean(c) >= o.save); let lucky = 0; many(300, (r) => { let q = cells; while (L.threatened(q).length) q = L.warn(q, r.pick(q.map((x, k) => k).filter((k) => q[k] === 'free'))); if (L.clean(q) >= o.save) lucky++; }); console.log(`office ${i}: random play saves it ${(lucky / 3).toFixed(0)}%`); assert.ok(lucky < 60, `office ${i} ${lucky}`); }); });
+test('cursor: the tail can always cover all four lamps', () => many(300, (r) => { const p = L.lamps(r), path = L.route(p.set); let tail = [path[0]]; for (const c of path.slice(1)) { assert.equal(L.step(tail.at(-1), c), 1); tail = L.follow(tail, c); } assert.equal(L.glowing(tail, p.set), 4); assert.deepEqual(L.follow([0], 9), [0]); }));
+test('guest book: three pages, one fake each, no visitor twice', () => many(100, (r) => { const b = L.book(r), all = b.flatMap((p) => p.rows.map((x) => x.text)); assert.equal(b.length, 3); assert.equal(new Set(all).size, 12); for (const p of b) assert.equal(p.rows.length, 4); }));
+test('pop-ups: exactly one honest button', () => many(300, (r) => { const p = L.popup(r); assert.equal(p.buttons.length, 3); assert.equal(p.buttons.filter((b) => b.shape === p.shape).length, 1); }));
+test('page pieces and tapes start out of order', () => many(200, (r) => { assert.ok(!L.sorted(L.works(r))); assert.ok(L.tapes(r).some((v, i) => v !== i)); assert.deepEqual(L.swap([0, 1, 2], 0, 2), [2, 1, 0]); }));
+test('counter: reachable within the limit, and one visitor must be removed', () => many(300, (r) => { const p = L.counter(r), way = L.presses(p.ops, p.target); assert.ok(way.length <= p.max - 3); assert.equal(way.reduce((n, i) => n + p.ops[i].by, 0), p.target); }));
+test('the lamp changes less than three times a second', () => { assert.ok(L.lit(0) && !L.lit(L.LAMP.on + 0.1)); assert.ok(2 / (L.LAMP.on + L.LAMP.off) < 3); });
+test('clock, finishing and saving', () => { assert.equal(L.clock(65.9), '01:05'); const s = L.create(5); L.IDS.slice(0, 8).forEach((i) => assert.equal(L.finishOne(s, i), false)); assert.deepEqual(L.unpack(JSON.parse(JSON.stringify(L.pack(s)))), s); assert.equal(L.finishOne(s, 'nothing'), false); assert.equal(L.finishOne(s, L.IDS[8]), true); for (const bad of [null, {}, L.pack(s), { v: 1, seed: 1, min: 3, done: ['modem', 'modem'] }, { v: 1, seed: 1, min: -1, done: [] }, { v: 1, seed: 'x', min: 0, done: [] }]) assert.equal(L.unpack(bad), null); });

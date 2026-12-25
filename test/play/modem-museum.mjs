@@ -1,0 +1,43 @@
+// Solves every exhibit from what the page shows, with the same rules the game uses.
+import * as L from '../../src/games/modem-museum/logic.js';
+export function solveOffice(cells, save) { // depth first; only desks near the letter are worth a warning
+  const near = (c) => { const now = L.threatened(c), soon = L.threatened(c.map((v, i) => (now.includes(i) ? 'sick' : v))); return [...now, ...soon]; }, dead = new Set();
+  const go = (c, path) => { if (L.clean(c) < save) return null; if (!L.threatened(c).length) return path; const k = c.map((x) => x[0]).join(''); if (dead.has(k)) return null; for (const i of near(c)) { const r = go(L.warn(c, i), [...path, i]); if (r) return r; } dead.add(k); return null; }; return go(cells, []);
+}
+const state = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('df:run:modem-museum')));
+async function solve(page, id, press, shot) {
+  const s = await state(page), r = L.rand(s, id), at = (sel, i) => page.locator(sel).nth(i), wait = (ms) => page.waitForTimeout(ms), done = () => page.locator('.plaque').isVisible();
+  if (id === 'terminal') { let sent = 0; for (let i = 0; i < 90 && !await done(); i++) { const now = await page.textContent('.wire'); sent = now.replaceAll('_', '').trim().length; if (sent === 5) break; if (await page.locator('.lamp.on').count()) await press(page.locator(`.keys button[data-key="${'LOGIN'[Math.min(4, sent)]}"]`)); await wait(150); } }
+  if (id === 'buddies') await press(at('.pals button', L.buddies(r).answer));
+  if (id === 'letter') { const o = L.office(r); for (const i of solveOffice(o.cells, o.save)) { await press(at('.desks button', i)); await wait(120); } }
+  if (id === 'cursor') { const p = L.lamps(r), path = L.route(p.set); const cells = [p.start]; while (cells.at(-1) !== path[0]) { const a = cells.at(-1), dx = path[0] % L.COLS - a % L.COLS; cells.push(dx ? a + Math.sign(dx) : a + L.COLS * Math.sign(path[0] - a)); } cells.push(...path.slice(1)); if (press.keys) { await page.focus('.trail'); for (let i = 1; i < cells.length; i++) await page.keyboard.press({ 1: 'ArrowRight', [-1]: 'ArrowLeft', [L.COLS]: 'ArrowDown', [-L.COLS]: 'ArrowUp' }[cells[i] - cells[i - 1]]); } else { const b = await page.locator('.trail').boundingBox(), xy = (c) => [b.x + (c % L.COLS + 0.5) * b.width / L.COLS, b.y + (Math.floor(c / L.COLS) + 0.5) * b.height / L.ROWS]; await page.mouse.move(...xy(cells[0])); await page.mouse.down(); for (const c of cells) await page.mouse.move(...xy(c), { steps: 3 }); await page.mouse.up(); } }
+  if (id === 'book') for (const p of L.book(r)) { await press(at('.guests button', p.at)); await wait(500); }
+  if (id === 'popups') { await press(page.locator('.pop').last().locator('.no').first()); await shot('breeding'); for (let i = 0; i < 20 && await page.locator('.pop').count(); i++) { await press(page.locator('.pop').last().locator('.yes')); await wait(60); } }
+  if (id === 'works') { let p = L.works(r); for (let i = 0; i < 9; i++) if (p[i] !== i) { const j = p.indexOf(i); await press(at('.tiles button', i)); await press(at('.tiles button', j)); p = L.swap(p, i, j); } }
+  if (id === 'modem') { const p = L.tapes(r); for (let i = 0; i < 5; i++) { await press(at('.tapes button', p.indexOf(i))); await wait(80); } }
+  if (id === 'counter') { const p = L.counter(r); for (const i of L.presses(p.ops, p.target)) await press(at('.levers button', i)); }
+  await page.waitForSelector('.plaque', { timeout: 9000 }).catch(() => { throw new Error(`${id} was not solved`); });
+}
+async function night(page, press, shot) {
+  for (const id of L.IDS) { await press(page.locator(`.hall button[data-id="${id}"]`)); await page.waitForSelector('.exhibit'); await page.waitForTimeout(150); await shot(id); await solve(page, id, press, shot); if (id === 'terminal') { await shot('plaque'); await page.waitForTimeout(420); await press(page.locator('.plaque button')); await page.waitForSelector('.hall'); await shot('hall'); await page.reload(); await page.waitForSelector('.hall'); if (!/1\/9/.test(await page.textContent('#status'))) throw new Error('the night was not saved'); continue; } await page.waitForTimeout(420); await press(page.locator('.plaque button')); }
+}
+export async function pointer(page, shot) { await night(page, (l) => l.tap(), shot); }
+export async function keyboard(page, shot) { await crowd(page, shot); const press = async (l) => { await l.focus(); await page.keyboard.press('Enter'); }; press.keys = true; await night(page, press, shot); }
+
+// Every text must stay inside its own box. Returns what does not.
+const spills = (page) => page.evaluate(() => { const out = [], wide = innerWidth; for (const n of document.querySelectorAll('.play *')) { if (!n.offsetParent || n.closest('.sr') || ![...n.childNodes].some((c) => c.nodeType === 3 && c.data.trim())) continue; const box = n.closest('button, li, .pop, .shout, .firm > div, .plaque, .crt, .exhibit, .till, .foot') || document.querySelector('.play'), b = box.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(n); const t = r.getBoundingClientRect(); if (t.left < b.left - 1 || t.right > b.right + 1 || t.top < b.top - 1 || t.bottom > b.bottom + 1 || t.right > wide + 1) out.push(`${n.className || n.tagName}: ${n.textContent.slice(0, 60)}`); } return out; });
+const SIZES = [[320, 640], [360, 740], [844, 390], [390, 844]];
+async function crowd(page, shot) { // the longest words in every exhibit and on every plaque, on four phones
+  const back = page.viewportSize(), key = 'df:run:modem-museum', kept = await page.evaluate((k) => localStorage.getItem(k), key), bad = [], ids = L.EXHIBITS.map((e) => e.id), long = (l) => l.reduce((a, b) => (b.length > a.length ? b : a));
+  const look = async (size, what) => { for (const s of await spills(page)) bad.push(`${size} ${what}: ${s}`); if (await page.evaluate(() => { const c = document.querySelector('.crt')?.getBoundingClientRect(); return [...document.querySelectorAll('.crt > *')].some((n) => { const b = n.getBoundingClientRect(); return b.left < c.left - 1 || b.right > c.right + 1 || b.top < c.top - 1 || b.bottom > c.bottom + 1; }); })) bad.push(`${size} ${what}: leaves its screen`); const end = await page.evaluate(() => Math.round(document.querySelector('#stage').getBoundingClientRect().bottom)); if (end > size.split('x')[1]) bad.push(`${size} ${what}: ends at ${end}`); };
+  for (const [width, height] of SIZES) {
+    const size = `${width}x${height}`; await page.setViewportSize({ width, height }); await page.evaluate(([k, v]) => { Storage.prototype.setItem = () => {}; localStorage[k] = v; }, [key, kept]); await page.reload(); await page.waitForSelector('.hall');
+    for (const id of ids) {
+      await page.evaluate((i) => document.querySelector(`.hall button[data-id="${i}"]`).click(), id); await page.waitForSelector('.exhibit');
+      await page.evaluate(([ad, lies]) => { const put = (q, t) => { for (const n of document.querySelectorAll(q)) n.textContent = t; }; for (const b of document.querySelectorAll('.pals button')) { b.firstChild.data = 'night_owl_62'; b.lastChild.textContent = '“Ask Captain Biro. There at this hour, as ever.”'; } for (const b of document.querySelectorAll('.guests button')) b.lastChild.data = 'Hello from the university! We have the computer until four.'; for (const b of document.querySelectorAll('.pop b')) b.lastChild.data = ad; for (const b of document.querySelectorAll('.pop div button')) b.lastChild.data = lies; put('.levers button', 'Remove your mother: −9'); put('.tapes button span', '5. Hiss and gargle'); put('#status', '23:59 · 8/9 settled'); put('.desks button:not(.wall)', 'Warned'); }, [long(L.ADS), long(L.LIES)]);
+      await look(size, id); if (['popups', 'buddies', 'letter'].includes(id)) await shot(`long-${width}-${id}`); await page.keyboard.press('Escape'); await page.waitForSelector('.hall');
+    }
+    for (const id of ids) { await page.evaluate(([k, done]) => { Storage.prototype.setItem = () => {}; localStorage[k] = JSON.stringify({ v: 1, seed: 7, done, min: 9 }); }, [key, [id]]); await page.reload(); await page.waitForSelector('.hall'); await page.evaluate((i) => document.querySelector(`.hall button[data-id="${i}"]`).click(), id); await page.waitForSelector('.plaque'); await look(size, `plaque ${id}`); if (id === 'letter') await shot(`long-${width}-plaque`); await page.keyboard.press('Escape'); await page.waitForSelector('.hall'); }
+  }
+  await page.setViewportSize(back); await page.evaluate(([k, v]) => { Storage.prototype.setItem = () => {}; localStorage[k] = v; }, [key, kept]); await page.reload(); await page.waitForSelector('.hall'); if (bad.length) throw new Error(bad.join(' | '));
+}
