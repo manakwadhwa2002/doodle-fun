@@ -1,13 +1,13 @@
 // One entry per game. `ready: false` keeps a game out of the build and the home page.
 export const GAMES = [
   { slug: 'login-purgatory', name: 'Login Purgatory', tag: 'Your password has been rejected. Again.', daily: false, ready: true },
+  { slug: 'orbit-overtime', name: 'Orbit Overtime', tag: 'One astronaut. One very long ladder.', daily: false, ready: true },
   { slug: 'billion-burner', name: 'Billion Burner', tag: 'Get rid of a billion. It is harder than it sounds.', daily: false, ready: true },
   { slug: 'moral-mess', name: 'Moral Mess', tag: 'Bad options only. Choose one.', daily: false, ready: true },
   { slug: 'inbox-inferno', name: 'Inbox Inferno', tag: 'Clear one email. Create nine more.', daily: false, ready: true },
   { slug: 'bot-suspect', name: 'Bot Suspect', tag: 'Prove you are human. We have doubts.', daily: false, ready: true },
   { slug: 'final-invoice', name: 'Final Invoice', tag: 'The universe has itemised your life.', daily: false, ready: true },
-  { slug: 'orbit-overtime', name: 'Orbit Overtime', tag: 'One astronaut. One very long ladder.', daily: false, ready: false },
-  { slug: 'scale-shock', name: 'Scale Shock', tag: 'You are bigger than you think. And smaller.', daily: false, ready: false },
+  { slug: 'ridiculous-ruler', name: 'Ridiculous Ruler', tag: 'You are bigger than you think. And smaller.', daily: false, ready: false },
   { slug: 'comet-complaint', name: 'Comet Complaint', tag: 'Aim a comet. Read the paperwork.', daily: false, ready: false },
   { slug: 'kettle-alchemy', name: 'Kettle Alchemy', tag: 'Mix two things. Regret the third.', daily: false, ready: false },
   { slug: 'round-ego', name: 'Round Ego', tag: 'Draw it perfectly. Be judged.', daily: false, ready: false },

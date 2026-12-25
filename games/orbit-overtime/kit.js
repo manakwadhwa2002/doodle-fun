@@ -1,0 +1,10 @@
+import { layer, shade, grain } from '../../shared/art.js';
+export { layer, shade, grain };
+export const TAU = Math.PI * 2;
+export const lin = (c, x0, y0, x1, y1, ...s) => { const g = c.createLinearGradient(x0, y0, x1, y1); s.forEach((k, i) => g.addColorStop(i / (s.length - 1), k)); return g; };
+export const glow = (c, x, y, r, rgb, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(0.4, `rgba(${rgb},${a * 0.35})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); };
+export function box(c, x, y, w, h, r, col, edge = true) { c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = lin(c, x, y, x + w * 0.5, y + h, shade(col, 0.32), col, shade(col, -0.38)); c.fill(); if (edge) { c.strokeStyle = shade(col, -0.55); c.lineWidth = 1.2; c.stroke(); c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(x + r, y + 1.5, Math.max(0, w - 2 * r), 1.5); } }
+export function ball(c, x, y, rx, ry, col, a = 0) { const g = c.createRadialGradient(x - rx * 0.35, y - ry * 0.4, rx * 0.05, x, y, Math.max(rx, ry) * 1.05); g.addColorStop(0, shade(col, 0.55)); g.addColorStop(0.42, col); g.addColorStop(1, shade(col, -0.48)); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, rx, ry, a, 0, TAU); c.fill(); }
+export function rod(c, pts, w, col) { c.lineCap = 'round'; c.lineJoin = 'round'; for (const [k, q, o] of [[w, shade(col, -0.45), 0], [w * 0.64, col, 0], [w * 0.22, shade(col, 0.6), -w * 0.15]]) { c.strokeStyle = q; c.lineWidth = k; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x + o, y + o) : c.moveTo(x + o, y + o))); c.stroke(); } }
+export function poly(c, pts, f) { c.beginPath(); pts.forEach(([x, y]) => c.lineTo(x, y)); c.closePath(); if (f) { c.fillStyle = f; c.fill(); } }
+export const line = (c, col, w, pts) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); };
