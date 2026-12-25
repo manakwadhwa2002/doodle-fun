@@ -7,7 +7,7 @@ export const GAMES = [
   { slug: 'inbox-inferno', name: 'Inbox Inferno', tag: 'Clear one email. Create nine more.', daily: false, ready: true },
   { slug: 'bot-suspect', name: 'Bot Suspect', tag: 'Prove you are human. We have doubts.', daily: false, ready: true },
   { slug: 'final-invoice', name: 'Final Invoice', tag: 'The universe has itemised your life.', daily: false, ready: true },
-  { slug: 'ridiculous-ruler', name: 'Ridiculous Ruler', tag: 'You are bigger than you think. And smaller.', daily: false, ready: false },
+  { slug: 'ridiculous-ruler', name: 'Ridiculous Ruler', tag: 'You are bigger than you think. And smaller.', daily: false, ready: true },
   { slug: 'comet-complaint', name: 'Comet Complaint', tag: 'Aim a comet. Read the paperwork.', daily: false, ready: false },
   { slug: 'kettle-alchemy', name: 'Kettle Alchemy', tag: 'Mix two things. Regret the third.', daily: false, ready: false },
   { slug: 'round-ego', name: 'Round Ego', tag: 'Draw it perfectly. Be judged.', daily: false, ready: false },

@@ -14,7 +14,7 @@ const app = mount({ slug: 'orbit-overtime', how: [
   'Do odd jobs with Work (Space). Climb on to skip one.',
   'Standing still is free. The shift lasts seven minutes.',
 ] });
-document.head.append(el('style', { textContent: `.play{--below:352px}#controls{gap:8px;margin:14px 0 10px}
+document.head.append(el('style', { textContent: `.play{--below:352px}#controls{position:relative;z-index:1;gap:8px;margin:14px 0 10px}
 #card{flex:1 0 100%;min-height:7.9em;padding:9px 14px;border-radius:12px;color:var(--card-ink);background:linear-gradient(165deg,#fffaf0,#ecdcbd);font-size:.92rem;line-height:1.32;box-shadow:0 4px 12px #0006}
 #card strong{display:block;font-size:1rem}#card i{display:block;color:#6b4a22}
 #controls button{flex:1 1 0;padding:8px 6px;touch-action:none;user-select:none;-webkit-user-select:none}#controls button[aria-disabled=true]{filter:grayscale(.8);opacity:.6}
