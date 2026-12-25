@@ -45,7 +45,9 @@ const plays = []; // mostly waiting, so more of them can overlap; longest first
 const pool = (list, n) => Promise.all(Array.from({ length: n }, async () => { while (list.length) await list.shift()().catch((e) => fail(e.message.split('\n')[0])); }));
 const LONG = ['chute-sleuth', 'petal-tantrum', 'fold-forecast', 'abyss-drop', 'mogul-meltdown', 'teeter-shelf'];
 try {
-  if (!only) for (const [w, h] of sizes) jobs.push(async () => { const p = await open('index.html', w, h, w < 900 && h !== 1024 || w === 768); await layout(p, `home ${w}`); await p.waitForTimeout(500); await p.screenshot({ path: `shots/home-${w}.png` }); await p.context().close(); });
+  if (!only) for (const [w, h] of sizes) jobs.push(async () => { const p = await open('index.html', w, h, w < 900 && h !== 1024 || w === 768); await layout(p, `home ${w}`);
+    const sides = await p.evaluate(() => { const c = document.querySelector('.cabinet').getBoundingClientRect(); return [...document.querySelectorAll('.home>[data-ad=side]')].filter((e) => e.offsetWidth).map((e) => { const q = e.getBoundingClientRect(); return q.top < innerHeight && q.left >= 0 && q.right <= innerWidth && Math.max(c.left - q.right, q.left - c.right) >= 30; }); });
+    if (w >= 1180 ? sides.length !== 2 || sides.includes(false) : sides.length) fail(`home ${w}: side ads ${sides}`); await p.waitForTimeout(500); await p.screenshot({ path: `shots/home-${w}.png` }); await p.context().close(); });
   if (!only) for (const page of ['privacy.html', '404.html']) jobs.push(async () => { const p = await open(page, 320, 640, true); await layout(p, page); await p.context().close(); });
   for (const g of only ? GAMES.filter((x) => x.slug === only) : LIVE) {
     const path = `games/${g.slug}/index.html?day=2026-12-24`, play = await import(`../test/play/${g.slug}.mjs`);

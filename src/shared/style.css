@@ -80,3 +80,5 @@ footer a{display:inline-flex;min-height:44px;align-items:center}
 @media(max-width:760px){[data-ad=banner]{height:100px;width:min(320px,calc(100% - 24px))}[data-ad=banner] .promo{gap:10px;padding:7px 10px 7px 7px;font-size:.82rem;line-height:1.25}[data-ad=banner] .promo canvas{width:86px;height:86px;aspect-ratio:auto;object-fit:cover}[data-ad=banner] .promo strong{font-size:1rem;white-space:nowrap}[data-ad=banner] .promo>span{column-gap:8px}[data-ad=banner] .promo b{padding:7px 11px}[data-ad=banner].top{display:none}[data-ad=banner].mid{display:flex}}
 @media(min-width:1400px){.layout{grid-template-columns:160px 720px 160px;column-gap:150px}.layout [data-ad=side]{display:flex}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* home: a side unit on each side of the cabinet */
+@media(min-width:1180px){.home{display:grid;grid-template-columns:160px minmax(0,1080px) 160px;gap:32px;justify-content:center;padding:0 16px}.home>[data-ad=side]{display:flex;margin-top:24px}}
