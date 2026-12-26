@@ -1,0 +1,10 @@
+// One way to finish each order: [material, x, y, steps held, x at the end]. 'wait' lets things happen.
+export const SOLVE = {
+  glass: [['sand', 25, 20, 90, 95], ['wait', 60], ['fire', 25, 30, 200, 95]], plant: [['seeds', 30, 30, 60, 90], ['wait', 60], ['water', 30, 20, 70, 90], ['wait', 500]], ash: [['memos', 60, 20, 60], ['wait', 160], ['fire', 50, 30, 60, 70], ['wait', 600]],
+  ink: [['toner', 30, 20, 60, 90], ['water', 30, 20, 60, 90], ['wait', 300]], report: [['toner', 30, 20, 90, 90], ['water', 30, 20, 50, 90], ['wait', 300], ['memos', 10, 20, 90, 110], ['wait', 500]], rain: [['water', 30, 20, 60, 90], ['wait', 100], ['fire', 30, 30, 160, 90], ['wait', 400]],
+  iced: [['ice', 30, 20, 30, 90], ['coffee', 30, 20, 60, 90], ['wait', 300]], tape: [['memos', 60, 20, 50], ['wait', 200], ['policy', 60, 20, 50], ['wait', 500]], cut: [['memos', 60, 20, 50], ['wait', 200], ['policy', 60, 20, 50], ['wait', 500], ['coffee', 40, 20, 100, 80], ['wait', 700]],
+  box: [['water', 30, 20, 20, 90], ['memos', 15, 20, 40, 105], ['wait', 400], ['air', 15, 40, 260, 105], ['wait', 200]], rust: [['staples', 30, 20, 60, 90], ['water', 30, 20, 40, 90], ['wait', 700]], popcorn: [['seeds', 30, 20, 100, 90], ['wait', 100], ['fire', 30, 30, 40, 90], ['wait', 100]],
+  seafire: [['water', 20, 20, 120, 100], ['wait', 150], ['oil', 20, 20, 60, 100], ['wait', 150], ['fire', 40, 60, 60, 80], ['wait', 500]], flower: [['seeds', 30, 30, 80, 90], ['wait', 60], ['water', 30, 20, 60, 90], ['wait', 500], ['coffee', 30, 20, 50, 90], ['wait', 500]],
+  mix: [['ice', 6, 20, 12], ['staples', 14, 20, 12], ['sand', 23, 20, 12], ['oil', 32, 20, 12], ['seeds', 41, 20, 50], ['toner', 50, 20, 12], ['memos', 60, 20, 12], ['policy', 60, 10, 8], ['wait', 60], ['coffee', 70, 20, 20], ['memos', 76, 20, 12], ['water', 86, 20, 30], ['water', 50, 20, 10], ['ice', 72, 20, 14], ['wait', 90], ['air', 100, 60, 25], ['fire', 110, 60, 20], ['memos', 80, 20, 15], ['fire', 23, 70, 40], ['water', 14, 20, 20], ['water', 41, 20, 20], ['wait', 120]],
+};
+export const at = ([, x, , n, to = x], k) => Math.round(x + (to - x) * k / Math.max(1, n - 1));
