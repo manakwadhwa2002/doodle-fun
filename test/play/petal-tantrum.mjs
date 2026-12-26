@@ -37,7 +37,10 @@ export async function keyboard(page, shot) {
   }
   if (COLOURS.length !== 4) throw new Error('colours changed');
   await page.keyboard.press('Shift+ArrowRight'); await page.keyboard.press('Shift+ArrowLeft'); await page.waitForFunction(() => document.querySelectorAll('.florist li').length >= 4, null, { timeout: 9000 }); await shot('four');
-  await page.focus('button:has-text("Hand it over")'); await page.keyboard.press('Enter'); await page.waitForTimeout(100);
-  if (await page.isVisible('#result')) throw new Error('handed over on one press');
-  await page.keyboard.press('Enter');
+  await page.focus('button:has-text("Hand it over")'); // A demand that arrives between the two presses rightly asks again, so press until it is over.
+  for (let i = 0; i < 40; i++) {
+    const asked = (await page.textContent('button:focus')).startsWith('Sure'); await page.keyboard.press('Enter'); await page.waitForTimeout(100);
+    if (await page.isVisible('#result')) { if (!asked) throw new Error('handed over on one press'); return; }
+  }
+  throw new Error('cannot hand it over');
 }
